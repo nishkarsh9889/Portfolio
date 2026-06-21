@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nishkarsh Singh — Portfolio
+
+Personal portfolio for **Nishkarsh Singh, Java Backend Developer**. Built with Next.js 16 App Router, Tailwind v4, Framer Motion, and Lenis smooth scroll.
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS v4 |
+| Animation | Framer Motion 12 |
+| Smooth scroll | Lenis |
+| Lint | ESLint (next config) |
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/
+  layout.tsx        # Root layout — fonts, Lenis, global providers
+  page.tsx          # Single-page entry — section composition
+  globals.css       # CSS custom properties incl. --accent color
 
-## Learn More
+components/         # One file per section / UI primitive
+lib/
+  data.ts           # All portfolio copy lives here — edit content here only
 
-To learn more about Next.js, take a look at the following resources:
+public/
+  resume.pdf        # Replace with your real resume
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Customising Content
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All text, projects, experience, and contact links live in **`lib/data.ts`**. No component hardcodes copy. Fields to fill in:
 
-## Deploy on Vercel
+- `contact.email`
+- `contact.github`
+- `contact.linkedin`
+- Drop your real PDF at `public/resume.pdf`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+To change the accent color, edit `--accent` in `app/globals.css`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Sections
+
+1. **Hero** — name, role, tagline
+2. **About** — bio paragraphs + focus areas + scrolling tech marquee
+3. **Stats** — four architecture highlights
+4. **Work** — sticky storytelling carousel across three backend projects
+5. **Experience** — timeline entry for Technum Opus
+6. **Contact** — links to email, GitHub, LinkedIn, and resume download
+
+## Scripts
+
+```bash
+npm run dev      # Development server
+npm run build    # Production build
+npm run start    # Start production server
+npm run lint     # ESLint
+```
+
+## License
+
+Private — not open source.
