@@ -7,6 +7,7 @@ export default function CustomCursor() {
   const [hovering, setHovering] = useState(false);
   const [clicking, setClicking] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [enabled, setEnabled] = useState(false);
 
   const mx = useMotionValue(-100);
   const my = useMotionValue(-100);
@@ -15,6 +16,12 @@ export default function CustomCursor() {
   const y = useSpring(my, { stiffness: 600, damping: 38, mass: 0.4 });
 
   useEffect(() => {
+    setEnabled(window.matchMedia("(pointer: fine)").matches);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+
     const onMove = (e: MouseEvent) => {
       mx.set(e.clientX);
       my.set(e.clientY);
@@ -42,7 +49,9 @@ export default function CustomCursor() {
       document.documentElement.removeEventListener("mouseleave", onLeave);
       document.documentElement.removeEventListener("mouseenter", onEnter);
     };
-  }, [mx, my, visible]);
+  }, [enabled, mx, my, visible]);
+
+  if (!enabled) return null;
 
   return (
     <motion.div

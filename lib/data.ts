@@ -69,10 +69,34 @@ export type Stat = {
 };
 
 export const stats: Stat[] = [
-  { value: 0, suffix: "", display: "Multi-Tenant", label: "SaaS architecture", desc: "Tenant-isolated, secure, and built to scale per customer." },
-  { value: 0, suffix: "", display: "Event-Driven", label: "Kafka messaging", desc: "Producer-consumer pipelines that are asynchronous and decoupled." },
-  { value: 0, suffix: "", display: "Multi-Channel", label: "Notification delivery", desc: "Email, SMS, WhatsApp & push — from one service." },
-  { value: 0, suffix: "", display: "Cloud-Native", label: "AWS-backed storage", desc: "S3 storage, presigned access, and versioned files." },
+  {
+    value: 0,
+    suffix: "",
+    display: "Multi-Tenant",
+    label: "SaaS architecture",
+    desc: "Tenant-isolated, secure, and built to scale per customer.",
+  },
+  {
+    value: 0,
+    suffix: "",
+    display: "Event-Driven",
+    label: "Kafka messaging",
+    desc: "Producer-consumer pipelines that are asynchronous and decoupled.",
+  },
+  {
+    value: 0,
+    suffix: "",
+    display: "Multi-Channel",
+    label: "Notification delivery",
+    desc: "Email, SMS, WhatsApp & push — from one service.",
+  },
+  {
+    value: 0,
+    suffix: "",
+    display: "Cloud-Native",
+    label: "AWS-backed storage",
+    desc: "S3 storage, presigned access, and versioned files.",
+  },
 ];
 
 export type Project = {
@@ -98,56 +122,57 @@ export type Project = {
 export const projects: Project[] = [
   {
     index: "01",
-    title: "Multi-Tenant SaaS ERP Platform",
-    tag: "Enterprise Backend System",
+    title: "Identity & Access Service",
+    tag: "Authentication & RBAC Service",
     description:
-      "Backend contributions to a multi-tenant SaaS ERP platform built on a microservices architecture.",
+      "A centralized identity service issuing short-lived JWTs across multiple login flows, with role-based access control resolved on every request.",
     problem:
-      "An ERP serving many tenants from shared infrastructure needs services that stay decoupled, observable, and independently scalable. I work across that backend — APIs, Kafka messaging, gateway routing, and centralized configuration.",
-    responsibilities: [
-      "Backend service development",
-      "REST API design",
-      "Kafka-based integration",
-      "Service-to-service communication",
-      "API Gateway routing",
-      "Centralized configuration",
-      "Logging & observability",
-    ],
+      "Enterprise SaaS needs auth that's fast, revocable, and consistent across every microservice — not each service rolling its own login and permission checks. This service centralizes password, OTP, and magic-link login behind one identity boundary, with RBAC resolving permissions per request.",
     features: [
-      "Backend service development",
-      "REST API design",
-      "Kafka-based integration",
-      "Service-to-service communication",
-      "API Gateway routing",
-      "Centralized configuration",
-      "Logging & observability",
+      "Password, OTP & magic-link login flows",
+      "Short-lived JWT access tokens, RS256-signed",
+      "Refresh-token rotation — a reused refresh token stops working immediately",
+      "RBAC — role, authority & user-role mapping resolution",
+      "External-token exchange at the API Gateway via a Redis token cache",
+      "Idempotency keys blocking duplicate submissions",
     ],
-    stack: ["Spring Boot", "Spring Cloud Gateway", "Apache Kafka", "PostgreSQL", "Redis", "OpenFeign"],
+    stack: [
+      "Spring Boot",
+      "Spring Security",
+      "JWT",
+      "Redis",
+      "PostgreSQL",
+      "Spring Cloud Gateway",
+    ],
     architecture: [
-      "Distributed microservices",
-      "API Gateway + centralized config",
-      "Inter-service messaging via Kafka",
-      "Centralized logging & observability",
+      "Stateless auth via RS256-signed JWTs",
+      "Gateway-level token exchange, cached in Redis",
+      "RBAC resolved from role + authority + mapping tables",
+      "Idempotency-key guard on write endpoints",
+    ],
+    contributions: [
+      "Multi-tenant DB routing library — resolves the tenant from a JWT claim, loads that tenant's PostgreSQL & S3 credentials from HashiCorp Vault, and routes every query to the correct tenant schema. Adopted by 8 microservices.",
     ],
     learnings: [
-      "Real-world microservices implementation",
-      "Enterprise backend engineering",
-      "Applied distributed-systems concepts",
-      "Production-level debugging",
+      "Token lifecycle design — signing, rotation, revocation",
+      "RBAC modeling for multi-tenant permission checks",
+      "Securing service-to-service calls at the gateway",
+      "Building infra other services depend on, not just features",
     ],
     diagram: "mesh",
-    nodes: ["Spring Boot", "Spring Cloud", "Kafka", "PostgreSQL"],
+    hub: "Identity Service",
+    nodes: ["JWT · RS256", "RBAC", "OTP Login", "Token Exchange"],
   },
   {
     index: "02",
     title: "Notification Service",
     tag: "Multi-Channel Notification Microservice",
     description:
-      "A centralized, event-driven service that delivers Email, SMS, WhatsApp, and push notifications through a single, configurable pipeline.",
+      "A centralized, event-driven service that delivers SMTP email, DLT-compliant SMS, WhatsApp Cloud API, and Firebase push through a single, configurable pipeline.",
     problem:
       "Every team was wiring up its own notifications. I consolidated them into one asynchronous microservice, so any service can trigger any channel through a consistent, reliable interface — with templates, retries, and fallbacks handled centrally.",
     features: [
-      "Email, SMS, WhatsApp & push from one API",
+      "SMTP email, DLT-compliant SMS, WhatsApp Cloud API & Firebase push from one API",
       "Asynchronous processing over Kafka",
       "Reusable template management",
       "Dynamic placeholder resolution",
@@ -155,12 +180,22 @@ export const projects: Project[] = [
       "S3-backed attachment storage",
       "Per-tenant configurable workflows",
     ],
-    stack: ["Spring Boot", "Apache Kafka", "PostgreSQL", "Redis", "AWS S3", "Firebase"],
+    stack: [
+      "Spring Boot",
+      "Apache Kafka",
+      "PostgreSQL",
+      "Redis",
+      "AWS S3",
+      "Firebase",
+    ],
     architecture: [
       "Event-driven, producer–consumer design",
       "Senders fully decoupled from delivery",
       "High-throughput, non-blocking handling",
       "Graceful retry & failure handling",
+    ],
+    contributions: [
+      "Exception-handling library — standardizes REST error responses & HTTP status mapping. Adopted by 16 microservices.",
     ],
     learnings: [
       "Distributed communication patterns",
@@ -173,27 +208,31 @@ export const projects: Project[] = [
   },
   {
     index: "03",
-    title: "File Storage Service",
+    title: "Content & Document Management Service",
     tag: "Multi-Tenant Document Management System",
     description:
-      "A secure, multi-tenant document service handling upload, retrieval, versioning, and presigned delivery of tenant files.",
+      "A secure, multi-tenant document service handling upload, retrieval, versioning, and presigned delivery of tenant files, exposed over REST and gRPC.",
     problem:
-      "Enterprise SaaS needs document storage that's isolated per tenant, configurable, and auditable. This service hides all of that — versioning, presigned access, and tenant isolation — behind one clean API.",
+      "Enterprise SaaS needs document storage that's isolated per tenant, encrypted, and auditable. This service hides all of that — versioning, presigned access, encryption, and tenant isolation — behind one clean API other microservices call over gRPC.",
     features: [
       "Secure, validated uploads",
       "Per-tenant access isolation",
-      "Transparent file compression",
+      "AES-256 encryption at rest",
       "Time-limited presigned URLs",
       "Immutable file versioning",
-      "Presigned-URL caching & renewal",
+      "gRPC APIs consumed by other microservices",
       "Soft deletion & recovery",
     ],
-    stack: ["Spring Boot", "PostgreSQL", "AWS S3", "Flyway"],
+    stack: ["Spring Boot", "PostgreSQL", "AWS S3", "gRPC", "Flyway"],
     architecture: [
       "Tenant-isolated storage model",
       "Storage abstraction over S3",
       "Metadata & audit tracking in PostgreSQL",
       "Immutable version history",
+    ],
+    contributions: [
+      "Field-level encryption library — encrypts annotated fields at rest through JPA converters, with no change to service code.",
+      "Elasticsearch indexing library on the outbox pattern — a scheduled poller indexes each write recorded in the same transaction, so a search-cluster outage never loses writes.",
     ],
     learnings: [
       "Designing scalable storage systems",
@@ -228,7 +267,14 @@ export const experience: ExperienceItem[] = [
       "Build secure, multi-tenant modules with PostgreSQL and AWS S3.",
       "Add logging and observability for production-level debugging.",
     ],
-    stack: ["Spring Boot", "Spring Cloud Gateway", "Apache Kafka", "PostgreSQL", "Redis", "OpenFeign"],
+    stack: [
+      "Spring Boot",
+      "Spring Cloud Gateway",
+      "Apache Kafka",
+      "PostgreSQL",
+      "Redis",
+      "OpenFeign",
+    ],
   },
 ];
 

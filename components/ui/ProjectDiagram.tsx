@@ -48,6 +48,15 @@ const nodeIcons: Record<string, string> = {
     "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0",
 };
 
+const meshIcons: Record<string, string> = {
+  "JWT · RS256":
+    "M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777Zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4",
+  RBAC: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+  "OTP Login":
+    "M17 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z M12 18h.01",
+  "Token Exchange": "M8 3 4 7l4 4 M4 7h16 M16 21l4-4-4-4 M20 17H4",
+};
+
 const hubIcons: Record<string, string> = {
   Kafka: "M13 2L3 14h9l-1 8 10-12h-9l1-8z",
 };
@@ -181,18 +190,21 @@ function Storage() {
   );
 }
 
-/* ── 3. ERP: API gateway → services on a Kafka bus ──────────────────────── */
-function Mesh({ labels }: { labels: string[] }) {
+/* ── 3. Hub service → dependent concepts/services ────────────────────────── */
+function Mesh({ labels, hub = "API Gateway" }: { labels: string[]; hub?: string }) {
   const services = labels.slice(0, 4);
   const sx = 250;
+  const [hubLine1, ...hubRest] = hub.split(" ");
+  const hubLine2 = hubRest.join(" ");
   return (
     <motion.svg {...svgProps}>
       <rect x="26" y="78" width="58" height="44" rx="10" fill="var(--bg)" stroke="var(--text)" strokeWidth="1.4" />
-      <text x="55" y="96" textAnchor="middle" className="font-mono" fontSize="8.5" fill="var(--text)">API</text>
-      <text x="55" y="108" textAnchor="middle" className="font-mono" fontSize="8.5" fill="var(--muted)">Gateway</text>
+      <text x="55" y="96" textAnchor="middle" className="font-mono" fontSize="8.5" fill="var(--text)">{hubLine1}</text>
+      <text x="55" y="108" textAnchor="middle" className="font-mono" fontSize="8.5" fill="var(--muted)">{hubLine2}</text>
 
       {services.map((label, i) => {
         const y = 26 + i * 46;
+        const icon = meshIcons[label];
         return (
           <g key={i}>
             <motion.path
@@ -202,16 +214,19 @@ function Mesh({ labels }: { labels: string[] }) {
               stroke="var(--text)"
               strokeWidth="1.2"
             />
-            <motion.circle
+            <motion.g
               custom={6 + i}
               variants={pop}
-              cx={sx}
-              cy={y}
-              r="6"
-              fill="var(--bg)"
-              stroke="var(--text)"
-              strokeWidth="1.6"
-            />
+              style={{ transformOrigin: `${sx}px ${y}px` }}
+            >
+              {icon ? (
+                <g transform={`translate(${sx}, ${y}) scale(0.5) translate(-12, -12)`}>
+                  <path d={icon} stroke="var(--muted)" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </g>
+              ) : (
+                <circle cx={sx} cy={y} r="6" fill="var(--bg)" stroke="var(--text)" strokeWidth="1.6" />
+              )}
+            </motion.g>
             <text x={sx + 12} y={y + 3.4} fontSize="8.5" className="font-mono" fill="var(--muted)">{label}</text>
           </g>
         );
@@ -232,6 +247,6 @@ export default function ProjectDiagram({
   source?: string;
 }) {
   if (variant === "storage") return <Storage />;
-  if (variant === "mesh") return <Mesh labels={labels} />;
+  if (variant === "mesh") return <Mesh labels={labels} hub={hub} />;
   return <Fanout labels={labels} hub={hub} source={source} />;
 }
